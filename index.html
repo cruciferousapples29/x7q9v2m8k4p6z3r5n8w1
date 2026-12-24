@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE ARCHIVE — A private encyclopedia</title>
+<style>
+:root{--bg:#090b12;--panel:#111522;--panel2:#171d2d;--line:#283149;--text:#edf0fa;--muted:#9ba6bf;--accent:#a78bfa;--cyan:#6ee7d8;--gold:#e8c77a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#252044 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif}
+header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,72px);position:sticky;top:0;background:#090b12eF;backdrop-filter:blur(16px);z-index:5}
+.brand{font-weight:900;letter-spacing:.18em;font-size:15px}.brand span{color:var(--accent)}.topnote{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+main{max-width:1180px;margin:auto;padding:52px 24px 80px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(38px,7vw,72px);line-height:1.02;letter-spacing:-.055em;margin:14px 0 18px;max-width:780px}h1 em{font-style:normal;color:var(--accent)}
+.intro{color:var(--muted);max-width:650px;font-size:17px;margin-bottom:32px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 32px}.search{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--text);font:inherit;outline:none}.search:focus{border-color:var(--accent)}button,.filter{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 15px;border-radius:10px;font:inherit;cursor:pointer}button:hover,.filter:hover{border-color:var(--accent)}.filter.active{background:#30274d;border-color:var(--accent);color:#e7dcff}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:38px 0 16px}.sectionhead h2{margin:0;font-size:20px;letter-spacing:-.02em}.sectionhead small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{background:linear-gradient(145deg,#151b2a,#101522);border:1px solid var(--line);border-radius:16px;padding:21px;min-height:190px;display:flex;flex-direction:column;transition:.2s;cursor:pointer}.card:hover{transform:translateY(-3px);border-color:#7563b4}.tag{color:var(--cyan);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}.card h3{margin:10px 0 6px;font-size:20px}.card p{color:var(--muted);font-size:13px;margin:0 0 18px}.cardfoot{margin-top:auto;display:flex;justify-content:space-between;color:#7f8aa4;font-size:11px}
+.empty{display:none;padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.panel{margin-top:42px;padding:25px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.panel h2{margin:0 0 6px}.panel p{color:var(--muted);margin:0 0 17px}.panelrow{display:flex;gap:10px;flex-wrap:wrap}.panel input,.panel textarea,.panel select{background:#0b0f19;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit}.panel input{flex:1;min-width:180px}.panel textarea{width:100%;min-height:90px;resize:vertical;margin-top:10px}.panel select{min-width:145px}.primary{background:#7458b8;border-color:#9679dc;color:white;font-weight:700}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:#68738d;font-size:11px;letter-spacing:.12em}
+.modal{position:fixed;inset:0;background:#03050bd9;display:none;place-items:center;padding:20px;z-index:10}.modal.open{display:grid}.modalbox{max-width:680px;width:100%;max-height:85vh;overflow:auto;background:#111725;border:1px solid #3b4561;border-radius:18px;padding:28px;box-shadow:0 24px 90px #0009}.modalbox h2{font-size:30px;margin:8px 0}.modalbox p{color:#c1c9da;white-space:pre-wrap}.close{float:right}.modalmeta{color:var(--cyan);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.grid{grid-template-columns:1fr}main{padding-top:38px}.topnote{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand">THE <span>ARCHIVE</span></div><div class="topnote">Independent knowledge repository · Vol. 001</div></header>
+<main>
+<div class="eyebrow">A repository for the extraordinary</div>
+<h1>Everything has a <em>story.</em><br>Record it here.</h1>
+<p class="intro">A custom-built encyclopedia for fictional worlds, impossible abilities, strange histories, and the characters who shape them. This is our archive: curious, organized, and always expanding.</p>
+<div class="toolbar">
+<input id="search" class="search" type="search" placeholder="Search the archive…" aria-label="Search articles">
+<button class="filter active" data-filter="All">All entries</button>
+<button class="filter" data-filter="Characters">Characters</button>
+<button class="filter" data-filter="Lore">Lore</button>
+<button class="filter" data-filter="Abilities">Abilities</button>
+</div>
+<div class="sectionhead"><h2>Featured records</h2><small id="count">6 records</small></div>
+<div class="grid" id="grid"></div><div class="empty" id="empty">No records match that search. Try another term.</div>
+<section class="panel">
+<h2>Add to the archive</h2>
+<p>Create a new entry. It will be saved in this browser on this device.</p>
+<div class="panelrow">
+<input id="newTitle" placeholder="Article title">
+<select id="newCategory"><option>Characters</option><option>Lore</option><option>Abilities</option></select>
+</div>
+<textarea id="newBody" placeholder="Write the entry…"></textarea>
+<div class="panelrow" style="margin-top:10px"><button class="primary" id="add">Create record</button><button id="reset">Restore sample records</button></div>
+</section>
+</main>
+<footer>THE ARCHIVE · BUILT FROM SCRATCH · YOUR WORLDS, YOUR RULES</footer>
+<div class="modal" id="modal"><div class="modalbox"><button class="close" id="close">Close ✕</button><div class="modalmeta" id="mcat"></div><h2 id="mtitle"></h2><p id="mbody"></p></div></div>
+<script>
+const samples=[
+{title:"Bernkastel",category:"Characters",summary:"A witch associated with fragments, probability, and an unsettlingly calm cruelty.",body:"Bernkastel is a central figure in the Umineko setting. Her themes include fragments, miracles, probability, and the perspective of a witch observing layered stories. This record is a starting point: add canon details, interpretations, and citations as the archive grows."},
+{title:"The Sea of Fragments",category:"Lore",summary:"A setting of scattered worlds, possibilities, and branching narratives.",body:"The Sea of Fragments is a conceptual space associated with alternate possibilities and story fragments. Keep this entry focused on sourced canon, and separate interpretation from established facts."},
+{title:"Probability Manipulation",category:"Abilities",summary:"Influencing the likelihood of events rather than simply changing their outcomes.",body:"Probability manipulation describes the ability to alter how likely an event is to occur. Its limits depend on the fictional setting: range, cost, resistance, and whether the user can affect abstract or narrative-level outcomes."},
+{title:"The Archive Protocol",category:"Lore",summary:"A simple rule: distinguish canon, interpretation, and speculation.",body:"Every entry should label its claims clearly. CANON means supported by the source material. INTERPRETATION means a reasoned reading. SPECULATION means an unconfirmed possibility. This keeps the archive reliable."},
+{title:"Reality Warping",category:"Abilities",summary:"Changing the rules or state of reality within a story's established limits.",body:"Reality warping is a broad fictional ability category. It may include altering matter, space, time, or physical laws. Avoid treating every reality warper as equally powerful: define scope, consistency, limitations, and demonstrated feats."},
+{title:"Character Dossiers",category:"Characters",summary:"A structured way to record motives, personality, relationships, and feats.",body:"A useful dossier includes: identity; source; personality; goals; relationships; abilities; limitations; notable feats; and citations. Keep versions separate when adaptations differ."}
+];
+let entries=JSON.parse(localStorage.getItem("archiveEntries")||"null")||samples;
+let active="All";
+const grid=document.getElementById("grid"),search=document.getElementById("search");
+function save(){localStorage.setItem("archiveEntries",JSON.stringify(entries))}
+function render(){
+ const q=search.value.toLowerCase().trim();
+ const shown=entries.filter(e=>(active==="All"||e.category===active)&&[e.title,e.category,e.summary,e.body].join(" ").toLowerCase().includes(q));
+ grid.innerHTML="";
+ shown.forEach((e,i)=>{const card=document.createElement("article");card.className="card";card.innerHTML=`<div class="tag">${esc(e.category)}</div><h3>${esc(e.title)}</h3><p>${esc(e.summary||e.body.slice(0,110))}</p><div class="cardfoot"><span>OPEN RECORD ↗</span><span>NO. ${String(entries.indexOf(e)+1).padStart(3,"0")}</span></div>`;card.onclick=()=>openEntry(e);grid.appendChild(card)});
+ document.getElementById("count").textContent=`${shown.length} of ${entries.length} records`;
+ document.getElementById("empty").style.display=shown.length?"none":"block";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openEntry(e){document.getElementById("mcat").textContent=e.category;document.getElementById("mtitle").textContent=e.title;document.getElementById("mbody").textContent=e.body;document.getElementById("modal").classList.add("open")}
+document.getElementById("close").onclick=()=>document.getElementById("modal").classList.remove("open");
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("open")};
+search.oninput=render;
+document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");active=b.dataset.filter;render()});
+document.getElementById("add").onclick=()=>{const title=document.getElementById("newTitle").value.trim(),body=document.getElementById("newBody").value.trim(),category=document.getElementById("newCategory").value;if(!title||!body){alert("Add a title and some article text first.");return}entries.unshift({title,category,summary:body.slice(0,105)+(body.length>105?"…":""),body});save();document.getElementById("newTitle").value="";document.getElementById("newBody").value="";active="All";document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter==="All"));render()};
+document.getElementById("reset").onclick=()=>{if(confirm("Replace your saved entries with the original sample records?")){entries=samples;save();render()}};
+render();
+</script>
+</body></html>
